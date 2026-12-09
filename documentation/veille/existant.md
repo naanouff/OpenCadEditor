@@ -97,6 +97,15 @@ Teamcenter est le PLM Siemens : il référence les documents NX et Solid Edge. S
 - **Navigateur.** Application native, pas un client web. Utile comme référence de solveur 2D/3D simple, pas comme shell.
 - Source : [SolveSpace](https://solvespace.com/).
 
+### Plasticity
+
+Analyse détaillée : [plasticity.md](plasticity.md).
+
+- **Utilisateur.** Modeleur **direct** (pas d’arbre de features) : push/pull, booleans et fillets Parasolid, surfacing (xNURBS en Studio), cotes Dimension sur la géométrie affichée. UX proche Blender ; précision CAD sans PLM ni assemblages contraints.
+- **Fichier.** Document native Plasticity. L’échange courant est STEP / Parasolid / mesh (OBJ, STL) ; formats élargis selon licence Indie ou Studio. Pas d’intention paramétrique exportable.
+- **Navigateur.** Client bureau uniquement (Windows, macOS, Linux). Pas d’édition web. Blender bridge pour le pipeline DCC.
+- Source : [plasticity.xyz](https://www.plasticity.xyz/).
+
 ## Modélisation par le code
 
 ### OpenSCAD
@@ -139,6 +148,7 @@ Déjà dans le sous-module, package `@naanouff/w3dts-step-viewer`. Analyse inter
 | OpenSCAD, CadQuery | Oui, dans le script | Seulement si le script et le noyau tournent dans la page ou sur un serveur |
 | Chili3D | Oui, si le document et OCCT/WASM sont là | Oui, au prix du noyau embarqué |
 | Viewer STEP w3dts | Non : il consulte un STEP | Oui pour la consultation |
+| Plasticity | Non : édition directe + cotes locales, pas d’arbre | Non (bureau) ; export STEP/mesh consultable ailleurs |
 | Formats OpenCAD | Oui dans `.cadompart`, recalculée par le noyau | Les fichiers oui ; l’éditeur qui les exploite est OpenCadEditor |
 
 Un navigateur reprend facilement la **consultation** et le **placement** de géométries déjà produites. Il ne reprend l’**édition paramétrique** que si l’on embarque un noyau et un solveur, ou si l’on réduit le modèle à un script exécuté ailleurs.

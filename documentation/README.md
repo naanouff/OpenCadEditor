@@ -41,6 +41,7 @@ Suivi du projet et notes de travail. Ce dossier n’appartient pas au moteur : l
 | [shell/plan.md](shell/plan.md) | Shell : terminal, viewport, maillage, registres |
 | [shell/genericite.md](shell/genericite.md) | Critique : l’hôte est générique, la génération est un compilateur de carrure |
 | [shell/editor-ui.md](shell/editor-ui.md) | Chrome Dockview via `@naanouff/w3dts-editor-ui`, sync `develop` |
+| [shell/standardisation-w3dts.md](shell/standardisation-w3dts.md) | Plan : hôte métier pur, workspace racine, upstream puis purge shell |
 | [sprints/sprint-04-shell.md](sprints/sprint-04-shell.md) | Shell testable : terminal, maillage de l’anneau, viewport |
 | [veille/portee-lunette.md](veille/portee-lunette.md) | Épaulement du dessus, après l’anneau |
 | [sprints/sprint-05-portee-lunette.md](sprints/sprint-05-portee-lunette.md) | Sprint de cette portée, test rouge puis `decrire` |

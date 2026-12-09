@@ -1,5 +1,13 @@
 # Journal de suivi
 
+## 2026-12-09 — Plan de standardisation sur les packages w3dts
+
+OpenCadEditor doit rester un hôte métier CAO. Le moteur 3D, le chrome UI et les modules génériques viennent des packages @naanouff/w3dts-*, sur le modèle d’un hôte dédié comme le step-viewer, sans embarquer le store de @naanouff/w3dts-viewer-editor.
+
+Choix retenus : workspace pnpm racine (packages/*) avec endor/w3dts isolé ; upstream dans w3dts (caméra orthoZO / setViewUp, console Monaco, présentation CAD) puis purge des surcharges locales du shell.
+
+Le plan est dans [shell/standardisation-w3dts.md](../shell/standardisation-w3dts.md). Il enchaîne workspace et dépendances déclarées, upstream develop, recentrage de packages/shell, puis garde-fous d’imports et alignement de la doc.
+
 ## 2026-11-21 — Sprint 71 : filtre viewport
 
 Barre Tout / Corps / Face / Arête sur le canvas ; pick filtré. P4b clos (67–71). Branche `feature/shell-viewport-hints`.
@@ -745,4 +753,3 @@ Le dessin revu montre un plateau carré de 500 mm et des poignées de 9 mm d'ép
 Le verbe `chanfrein` suit `fillet` : même sélecteurs, opération OCCT `chamfer_edges`. Deux sélecteurs s’ajoutent. `arete.tranche` retient les arêtes dans un plan de Z constant, le pourtour d’une extrusion selon +Z. `arete.fond` retient les arêtes horizontales entre le dessous et le dessus, le fond d’une poche.
 
 Le plateau arrondit sa lèvre (R1,5) et le fond de sa poche (R1), et chanfreine son dessous (1 mm). La poignée arrondit le pourtour de ses deux faces (R1,5). Les grands congés, coins R20 et poche R5, restent appliqués avant : un petit rayon ne tient pas sur une arête déjà raccourcie par un grand.
-
