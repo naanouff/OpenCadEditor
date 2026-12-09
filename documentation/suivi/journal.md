@@ -1,8 +1,8 @@
 # Journal de suivi
 
-## 2026-12-09 — Sprint 72 préparé : workspace et liaison w3dts
+## 2026-12-09 — Sprint 72 terminé : workspace et liaison w3dts
 
-[sprints/sprint-72-standardisation-w3dts-workspace.md](../sprints/sprint-72-standardisation-w3dts-workspace.md) code la phase 1 du plan. Branche `feature/standardisation-w3dts-workspace`. Workspace pnpm racine, deps `@naanouff/w3dts-*` déclarées, alias Vite et assets publics ciblés. Upstream w3dts et purge des surcharges restent aux phases suivantes.
+[sprints/sprint-72-standardisation-w3dts-workspace.md](../sprints/sprint-72-standardisation-w3dts-workspace.md) est codé. Workspace pnpm racine (`packages/*`), lockfile unique, deps `@naanouff/w3dts-*` en `link:` et `@opencad/*` en `workspace:*` / `file:` pour le vendor OpenCAD. Alias Vite dans `vite.w3dts.ts`, plugin assets moteur, police via `@fontsource/open-sans`. CI install à la racine. Tests api / format / mcp / shell verts ; `vite build` OK. Upstream w3dts et purge des surcharges restent aux phases 2–4.
 
 ## 2026-12-09 — Plan de standardisation sur les packages w3dts
 

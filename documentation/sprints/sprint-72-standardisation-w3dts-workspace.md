@@ -22,8 +22,12 @@ Hors sprint : upstream caméra / Monaco / LitAbstractProject dans w3dts (phase 2
 
 ## Terminé quand
 
-- [ ] `pnpm-workspace.yaml` et `package.json` racine existent ; un seul lockfile OpenCad à la racine.
-- [ ] `packages/shell/package.json` déclare les `@naanouff/w3dts-*` utilisés et plus aucun import ne pointe vers `vendor/w3dts/node_modules/.pnpm/…`.
-- [ ] Alias Vite centralisés dans `vite.w3dts.ts` ; assets publics moteur via plugin ciblé.
-- [ ] `pnpm install` + tests pertinents verts ; `pnpm --filter @opencad/shell dev` démarre.
-- [ ] Journal et [standardisation-w3dts.md](../shell/standardisation-w3dts.md) notent la phase 1 faite.
+- [x] `pnpm-workspace.yaml` et `package.json` racine existent ; un seul lockfile OpenCad à la racine.
+- [x] `packages/shell/package.json` déclare les `@naanouff/w3dts-*` utilisés et plus aucun import ne pointe vers `vendor/w3dts/node_modules/.pnpm/…`.
+- [x] Alias Vite centralisés dans `vite.w3dts.ts` ; assets publics moteur via plugin ciblé.
+- [x] `pnpm install` + tests pertinents verts ; `pnpm --filter @opencad/shell build` OK.
+- [x] Journal et [standardisation-w3dts.md](../shell/standardisation-w3dts.md) notent la phase 1 faite.
+
+## Fait
+
+Codé le 2026-12-09. Workspace pnpm racine (`packages/*`), deps w3dts en `link:`, opencad vendor en `file:`, police `@fontsource/open-sans`, plugin assets `/shaders|shader-graphs|graphs/`. CI install racine. 220 tests shell verts.

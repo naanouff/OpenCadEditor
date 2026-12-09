@@ -31,10 +31,12 @@ Prototype modeleur contraint (sprints 03–36) : langage texte, pipeline histori
 
 ## Dépôt
 
+Workspace pnpm à la racine (packages/* ; endor/w3dts reste isolé). Install : pnpm install. Dev shell : pnpm dev. Tests : pnpm test. Alignement w3dts : [documentation/shell/standardisation-w3dts.md](documentation/shell/standardisation-w3dts.md).
+
 ```text
 documentation/              suivi, veille et sprints
 packages/api-parametrique/  session, domaines, GCS, noyau provisoire (secours)
-packages/format-opencad/   lecture et écriture `.cadompart`
+packages/format-opencad/    lecture et écriture `.cadompart`
 packages/mcp/               serveur MCP (langage de commandes + pont viewport)
 packages/shell/             hôte React, Dockview, viewport, pipeline OCCT (`pnpm dev`)
 vendor/w3dts/               moteur WebGPU (sous-module)

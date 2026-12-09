@@ -1,4 +1,4 @@
 node_modules/
 dist/
-# Stub pnpm approve-builds (pas un workspace monorepo)
+# Workspace racine uniquement (pas de nested workspace dans packages/*)
 packages/*/pnpm-workspace.yaml

@@ -50,16 +50,18 @@ Règle : avant d’ajouter un fichier dans `packages/shell`, *est-ce du CAD Open
 
 ## État actuel et écarts
 
-- Trois graphes pnpm disjoints sans racine : [`packages/shell/pnpm-lock.yaml`](../../packages/shell/pnpm-lock.yaml) et [`packages/api-parametrique/pnpm-lock.yaml`](../../packages/api-parametrique/pnpm-lock.yaml) sont séparés, sans `package.json` ni `pnpm-workspace.yaml` à la racine.
-- Dépendances w3dts implicites et fragiles : [`packages/shell/package.json`](../../packages/shell/package.json) ne déclare aucun `@naanouff/w3dts-*`, ni `gl-matrix`, ni `@fontsource/open-sans`. [`packages/shell/src/viewportW3dts.ts`](../../packages/shell/src/viewportW3dts.ts) importe directement un chemin `.pnpm/@fontsource+open-sans@…`.
-- Surcharges internes au moteur : [`packages/shell/src/surcharges/`](../../packages/shell/src/surcharges/) détournent les modules internes de `@naanouff/w3dts-core` via un plugin `resolveId` et un alias `@w3dts-core-src` dans [`packages/shell/vite.config.ts`](../../packages/shell/vite.config.ts).
-- Duplication d’UI générique : [`packages/shell/src/TerminalMonaco.tsx`](../../packages/shell/src/TerminalMonaco.tsx) recopie la mécanique de [`ScriptPanel.tsx`](../../vendor/w3dts/packages/viewer-editor/src/ui/panels/ScriptPanel.tsx) (worker Monaco, historique, brouillon, synchro `data-theme`, Clear).
-- Plombage RenderGraph fragile : `ProjetAnneau.configureRenderGraph` mute par nom interne les passes `'02_Opaques'`, `'07_FXAA'` et `skyboxParams` ; Vite écrase tout `publicDir` avec `viewer-editor/public`.
-- Dérive du sous-module et de la doc : `vendor/w3dts` pointe sur une branche de fix Dock plutôt que strictement `develop` ; le README racine et des entrées anciennes du journal décrivent encore un état antérieur.
+Phase 1 faite (sprint 72) : workspace racine, deps w3dts déclarées, police `@fontsource`, assets moteur via plugin.
+
+Reste ouvert :
+
+- Surcharges internes au moteur : [`packages/shell/src/surcharges/`](../../packages/shell/src/surcharges/) détournent les modules internes de `@naanouff/w3dts-core` via un plugin `resolveId` et un alias `@w3dts-core-src`.
+- Duplication d’UI générique : [`packages/shell/src/TerminalMonaco.tsx`](../../packages/shell/src/TerminalMonaco.tsx) recopie la mécanique de [`ScriptPanel.tsx`](../../vendor/w3dts/packages/viewer-editor/src/ui/panels/ScriptPanel.tsx).
+- Plombage RenderGraph fragile : mutations de passes par nom interne dans le viewport.
+- Dérive du sous-module : `vendor/w3dts` peut être hors `develop` (fix Dock) ; à réaligner en phase 2–3.
 
 ## Phase 1 — Workspace pnpm racine et liaison propre à `vendor/w3dts`
 
-Sprint : [sprint-72-standardisation-w3dts-workspace.md](../sprints/sprint-72-standardisation-w3dts-workspace.md). Branche : `feature/standardisation-w3dts-workspace`.
+Sprint : [sprint-72-standardisation-w3dts-workspace.md](../sprints/sprint-72-standardisation-w3dts-workspace.md). Branche : `feature/standardisation-w3dts-workspace`. **Fait** (2026-12-09).
 
 Unifier OpenCadEditor sans fusionner son lockfile avec celui du sous-module.
 
