@@ -59,6 +59,8 @@ Règle : avant d’ajouter un fichier dans `packages/shell`, *est-ce du CAD Open
 
 ## Phase 1 — Workspace pnpm racine et liaison propre à `vendor/w3dts`
 
+Sprint : [sprint-72-standardisation-w3dts-workspace.md](../sprints/sprint-72-standardisation-w3dts-workspace.md). Branche : `feature/standardisation-w3dts-workspace`.
+
 Unifier OpenCadEditor sans fusionner son lockfile avec celui du sous-module.
 
 1. Créer [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) contenant uniquement `packages/*` (exclure `vendor/**`).

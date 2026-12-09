@@ -1,12 +1,16 @@
 # Journal de suivi
 
+## 2026-12-09 — Sprint 72 préparé : workspace et liaison w3dts
+
+[sprints/sprint-72-standardisation-w3dts-workspace.md](../sprints/sprint-72-standardisation-w3dts-workspace.md) code la phase 1 du plan. Branche `feature/standardisation-w3dts-workspace`. Workspace pnpm racine, deps `@naanouff/w3dts-*` déclarées, alias Vite et assets publics ciblés. Upstream w3dts et purge des surcharges restent aux phases suivantes.
+
 ## 2026-12-09 — Plan de standardisation sur les packages w3dts
 
-OpenCadEditor doit rester un hôte métier CAO. Le moteur 3D, le chrome UI et les modules génériques viennent des packages @naanouff/w3dts-*, sur le modèle d’un hôte dédié comme le step-viewer, sans embarquer le store de @naanouff/w3dts-viewer-editor.
+OpenCadEditor doit rester un hôte métier CAO. Le moteur 3D, le chrome UI et les modules génériques viennent des packages `@naanouff/w3dts-*`, sur le modèle d’un hôte dédié comme le step-viewer, sans embarquer le store de `@naanouff/w3dts-viewer-editor`.
 
-Choix retenus : workspace pnpm racine (packages/*) avec endor/w3dts isolé ; upstream dans w3dts (caméra orthoZO / setViewUp, console Monaco, présentation CAD) puis purge des surcharges locales du shell.
+Choix retenus : workspace pnpm racine (`packages/*`) avec `vendor/w3dts` isolé ; upstream dans w3dts (caméra `orthoZO` / `setViewUp`, console Monaco, présentation CAD) puis purge des surcharges locales du shell.
 
-Le plan est dans [shell/standardisation-w3dts.md](../shell/standardisation-w3dts.md). Il enchaîne workspace et dépendances déclarées, upstream develop, recentrage de packages/shell, puis garde-fous d’imports et alignement de la doc.
+Le plan est dans [shell/standardisation-w3dts.md](../shell/standardisation-w3dts.md). Il enchaîne workspace et dépendances déclarées, upstream `develop`, recentrage de `packages/shell`, puis garde-fous d’imports et alignement de la doc.
 
 ## 2026-11-21 — Sprint 71 : filtre viewport
 
