@@ -5,16 +5,28 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
+    "build": "vite build",
     "fetch-occt": "node ../../scripts/fetch-occt-kernel.mjs"
   },
   "dependencies": {
-    "@opencad/api-parametrique": "file:../api-parametrique",
+    "@fontsource/open-sans": "^5.2.7",
+    "@naanouff/w3dts-core": "link:../../vendor/w3dts/packages/core",
+    "@naanouff/w3dts-editor-ui": "link:../../vendor/w3dts/packages/editor-ui",
+    "@naanouff/w3dts-input": "link:../../vendor/w3dts/packages/input",
+    "@naanouff/w3dts-loader-hdr": "link:../../vendor/w3dts/packages/loader-hdr",
+    "@naanouff/w3dts-logger": "link:../../vendor/w3dts/packages/logger",
+    "@naanouff/w3dts-text-mesh": "link:../../vendor/w3dts/packages/text-mesh",
+    "@naanouff/w3dts-vector-lines": "link:../../vendor/w3dts/packages/vector-lines",
+    "@naanouff/w3dts-animation": "link:../../vendor/w3dts/packages/animation",
+    "@opencad/api-parametrique": "workspace:*",
     "@opencad/cadom": "file:../../vendor/opencad/packages/cadom",
-    "@opencad/format-opencad": "file:../format-opencad",
+    "@opencad/format-opencad": "workspace:*",
     "@opencad/kernel": "file:../../vendor/opencad/packages/kernel",
     "dockview": "^5.1.0",
+    "gl-matrix": "^3.4.3",
     "lucide-react": "^0.577.0",
     "monaco-editor": "^0.57.0",
+    "protobufjs": "^7.5.4",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
@@ -29,8 +41,5 @@
     "vite": "^5.4.11",
     "vite-plugin-monaco-editor": "^1.1.0",
     "vitest": "^2.1.8"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "protobufjs"]
   }
 }

@@ -9,7 +9,7 @@ import { facteurMolette } from './cameraCad.ts'
 import { detacherTampons } from './liberationGpu.ts'
 import type { MateriauAffichage, MaillageTeinte } from './assemblageMaillage.ts'
 import { veilleurRatioPixels } from './ratioPixels.ts'
-import policeUrl from '../../../vendor/w3dts/node_modules/.pnpm/@fontsource+open-sans@5.2.7/node_modules/@fontsource/open-sans/files/open-sans-latin-400-normal.woff?url'
+import policeUrl from '@fontsource/open-sans/files/open-sans-latin-400-normal.woff?url'
 import { createTextMeshFromFont } from '@naanouff/w3dts-text-mesh'
 import {
   DirectionalLightComponent,

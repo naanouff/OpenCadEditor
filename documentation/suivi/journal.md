@@ -1,12 +1,16 @@
 # Journal de suivi
 
+## 2026-12-09 — Sprint 72 terminé : workspace et liaison w3dts
+
+[sprints/sprint-72-standardisation-w3dts-workspace.md](../sprints/sprint-72-standardisation-w3dts-workspace.md) est codé. Workspace pnpm racine (`packages/*`), lockfile unique, deps `@naanouff/w3dts-*` en `link:` et `@opencad/*` en `workspace:*` / `file:` pour le vendor OpenCAD. Alias Vite dans `vite.w3dts.ts`, plugin assets moteur, police via `@fontsource/open-sans`. CI install à la racine. Tests api / format / mcp / shell verts ; `vite build` OK. Upstream w3dts et purge des surcharges restent aux phases 2–4.
+
 ## 2026-12-09 — Plan de standardisation sur les packages w3dts
 
-OpenCadEditor doit rester un hôte métier CAO. Le moteur 3D, le chrome UI et les modules génériques viennent des packages @naanouff/w3dts-*, sur le modèle d’un hôte dédié comme le step-viewer, sans embarquer le store de @naanouff/w3dts-viewer-editor.
+OpenCadEditor doit rester un hôte métier CAO. Le moteur 3D, le chrome UI et les modules génériques viennent des packages `@naanouff/w3dts-*`, sur le modèle d’un hôte dédié comme le step-viewer, sans embarquer le store de `@naanouff/w3dts-viewer-editor`.
 
-Choix retenus : workspace pnpm racine (packages/*) avec endor/w3dts isolé ; upstream dans w3dts (caméra orthoZO / setViewUp, console Monaco, présentation CAD) puis purge des surcharges locales du shell.
+Choix retenus : workspace pnpm racine (`packages/*`) avec `vendor/w3dts` isolé ; upstream dans w3dts (caméra `orthoZO` / `setViewUp`, console Monaco, présentation CAD) puis purge des surcharges locales du shell.
 
-Le plan est dans [shell/standardisation-w3dts.md](../shell/standardisation-w3dts.md). Il enchaîne workspace et dépendances déclarées, upstream develop, recentrage de packages/shell, puis garde-fous d’imports et alignement de la doc.
+Le plan est dans [shell/standardisation-w3dts.md](../shell/standardisation-w3dts.md). Il enchaîne workspace et dépendances déclarées, upstream `develop`, recentrage de `packages/shell`, puis garde-fous d’imports et alignement de la doc.
 
 ## 2026-11-21 — Sprint 71 : filtre viewport
 

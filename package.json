@@ -1,0 +1,16 @@
+{
+  "name": "opencad-editor",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "pnpm --filter @opencad/shell dev",
+    "build": "pnpm --filter @opencad/shell build",
+    "test": "pnpm -r --filter \"./packages/*\" test",
+    "check": "pnpm -r --filter \"./packages/*\" run --if-present check",
+    "vendor:check": "node scripts/vendor-check.mjs"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "protobufjs"]
+  }
+}

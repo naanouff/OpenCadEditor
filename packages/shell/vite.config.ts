@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import monacoEditorPluginPkg from 'vite-plugin-monaco-editor'
+import { w3dtsMoteurPublicPlugin, w3dtsSourceAliases } from './vite.w3dts.ts'
 
 const monacoEditorPlugin =
   typeof monacoEditorPluginPkg === 'function'
@@ -10,9 +11,6 @@ const monacoEditorPlugin =
     : (monacoEditorPluginPkg as { default: typeof monacoEditorPluginPkg }).default
 
 const ici = path.dirname(fileURLToPath(import.meta.url))
-const paquets = path.resolve(ici, '../../vendor/w3dts/packages')
-const coreSrc = path.resolve(paquets, 'core/src')
-const editorUi = path.resolve(paquets, 'editor-ui/src')
 const occtWasm = path.resolve(ici, '../../vendor/occt-wasm')
 const occtArtefacts = path.resolve(ici, 'occt')
 
@@ -43,18 +41,11 @@ export default defineConfig({
     react(),
     monacoEditorPlugin({ languageWorkers: ['editorWorkerService'] }),
     surchargeCamera(),
+    w3dtsMoteurPublicPlugin(),
   ],
-  publicDir: path.resolve(paquets, 'viewer-editor/public'),
   resolve: {
     alias: [
-      {
-        find: '@naanouff/w3dts-editor-ui/styles.css',
-        replacement: path.resolve(editorUi, 'styles.css'),
-      },
-      {
-        find: /^@naanouff\/w3dts-editor-ui$/,
-        replacement: path.resolve(editorUi, 'index.ts'),
-      },
+      ...w3dtsSourceAliases(),
       {
         find: '@opencad/api-parametrique',
         replacement: path.resolve(ici, '../api-parametrique/src/index.ts'),
@@ -132,41 +123,13 @@ export default defineConfig({
         find: '@naanouff/occt-wasm/kernel',
         replacement: path.resolve(occtArtefacts, 'occt-kernel.js'),
       },
-      { find: '@w3dts-core-src', replacement: coreSrc },
+      // Sources aliasées sous vendor/ : résoudre depuis le shell, pas depuis vendor/.
       {
-        find: '@naanouff/w3dts-core',
-        replacement: path.resolve(paquets, 'core/src/index.ts'),
-      },
-      {
-        find: '@naanouff/w3dts-logger',
-        replacement: path.resolve(paquets, 'logger/src/index.ts'),
-      },
-      {
-        find: '@naanouff/w3dts-vector-lines',
-        replacement: path.resolve(paquets, 'vector-lines/src/index.ts'),
-      },
-      {
-        find: '@naanouff/w3dts-text-mesh',
-        replacement: path.resolve(paquets, 'text-mesh/src/index.ts'),
-      },
-      {
-        find: '@naanouff/w3dts-animation',
-        replacement: path.resolve(paquets, 'animation/src/index.ts'),
-      },
-      {
-        find: '@naanouff/w3dts-loader-hdr',
-        replacement: path.resolve(paquets, 'loader-hdr/src/index.ts'),
-      },
-      {
-        find: '@naanouff/w3dts-input',
-        replacement: path.resolve(paquets, 'input/src/index.ts'),
-      },
-      {
-        find: 'gl-matrix',
-        replacement: path.resolve(ici, '../../vendor/w3dts/node_modules/gl-matrix'),
+        find: 'protobufjs',
+        replacement: path.resolve(ici, 'node_modules/protobufjs'),
       },
     ],
-    dedupe: ['react', 'react-dom'],
+    dedupe: ['react', 'react-dom', 'gl-matrix'],
   },
   optimizeDeps: {
     exclude: [
@@ -179,6 +142,9 @@ export default defineConfig({
     ],
   },
   assetsInclude: ['**/*.wasm'],
+  worker: {
+    format: 'es',
+  },
   server: {
     fs: {
       allow: [path.resolve(ici, '../..')],
@@ -189,4 +155,3 @@ export default defineConfig({
     hookTimeout: 120_000,
   },
 })
-
