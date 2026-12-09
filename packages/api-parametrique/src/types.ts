@@ -11,7 +11,7 @@ export type Operation = {
 
 export type EntiteEsquisse = {
   id: string
-  sorte: 'cercle' | 'rectangle' | 'segment' | 'arc'
+  sorte: 'cercle' | 'rectangle' | 'segment' | 'arc' | 'octogone' | 'hexagone' | 'polygone'
   degres: number
   diametre?: string
   ecart?: string
@@ -19,13 +19,21 @@ export type EntiteEsquisse = {
   largeur?: string
   longueur?: string
   rayon?: string
+  /** Distance entre deux pans opposés d’un polygone régulier. */
+  entreplat?: string
+  /** Nombre de pans (`polygone <n>`). */
+  pans?: number
   /** Cote axiale de l'extrémité d'un segment, pour une révolution. */
   hauteur?: string
+  /** Cible d’une relation `concentrique` posée sur cette entité. */
+  concentrique?: string
 }
 
 export type Esquisse = {
   support: string
   entites: EntiteEsquisse[]
+  /** Axes de `symetrie` dans l’ordre du script. */
+  symetries?: Array<'vertical' | 'horizontal'>
 }
 
 export type Enlevement = {
@@ -59,6 +67,8 @@ export type Solide = {
   enlevementsBorgnes: number
   enlevements: Enlevement[]
   ajouts: Ajout[]
+  /** Max +Y of extrudes (mm) for face.dessus posing when ajouts carry no height. */
+  hauteurDessus?: number
 }
 
 export type Vecteur = readonly [number, number, number]
@@ -101,6 +111,8 @@ export type Piece = {
   /** Demi-profil de la dernière révolution, rayon et hauteur. Le pas de vis s'y applique. */
   demiProfil: { r: number; y: number }[] | null
   compteur: number
+  /** Index historique de la dernière fonction rejouée ; `null` = fin. */
+  pointe: number | null
 }
 
 export type Contexte = {
@@ -120,8 +132,13 @@ export type Evaluateur = {
   evaluer(expression: string, parametres: Map<string, string>): number
 }
 
+export type StatutContrainte = 'sous-contraint' | 'contraint' | 'surcontraint'
+
 export type SolveurEsquisse = {
-  etat(esquisse: Esquisse): { ferme: boolean; degres: number }
+  etat(
+    esquisse: Esquisse,
+    parametres?: Map<string, string>,
+  ): { ferme: boolean; degres: number; statut?: StatutContrainte }
 }
 
 export type Maillage = {
@@ -218,13 +235,15 @@ export type CoteLineaire = {
 export type EsquissePosee = {
   support: string
   cercles: { rayon: number; y: number; valeur: number }[]
+  /** Altitude du plan (mm) le long de la normale — même sans cercle encore. */
+  yPlan?: number
   /** Segments du plan, en millimètres : u, v, u, v. */
   traits?: number[]
   cotesLineaires?: CoteLineaire[]
 }
 
 export type NoyauGeometrique = {
-  extruder(solide: Solide | null, ajout?: Ajout): Solide
+  extruder(solide: Solide | null, ajout?: Ajout, hauteurDessus?: number): Solide
   enlever(solide: Solide, coupe: Enlevement): Solide
   aFace(solide: Solide | null, face: string): boolean
   mailler(solide: Solide | null, parametres: Map<string, string>): MaillageOmbre

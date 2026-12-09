@@ -1,4 +1,4 @@
-import type { Operation } from '@opencad/api-parametrique'
+import { datumsOrigine, type Operation } from '@opencad/api-parametrique'
 
 export type NoeudArbre = {
   id: string
@@ -12,9 +12,24 @@ export type NoeudArbre = {
   /** Ouvre la vue de cette esquisse. */
   esquisse?: boolean
   support?: string
+  /** Fonction qui porte la pointe de reconstruction. */
+  estPointe?: boolean
+  /** Après la pointe : visible mais hors reconstruction. */
+  apresPointe?: boolean
 }
 
-const SOUS_ESQUISSE = new Set(['cercle', 'rectangle', 'segment', 'arc', 'concentrique', 'cote', 'symetrie'])
+const SOUS_ESQUISSE = new Set([
+  'cercle',
+  'rectangle',
+  'segment',
+  'arc',
+  'octogone',
+  'hexagone',
+  'polygone',
+  'concentrique',
+  'cote',
+  'symetrie',
+])
 
 export function libelleOperation(operation: Operation): string {
   const args = operation.arguments
@@ -31,6 +46,12 @@ export function libelleOperation(operation: Operation): string {
       return 'Segment'
     case 'arc':
       return 'Arc'
+    case 'hexagone':
+      return 'Hexagone'
+    case 'octogone':
+      return 'Octogone'
+    case 'polygone':
+      return `Polygone ${args.pans}`
     case 'concentrique':
       return `Concentrique ${args.cible}`
     case 'cote':
@@ -47,16 +68,23 @@ export function libelleOperation(operation: Operation): string {
       return 'Révolution'
     case 'pas':
       return 'Pas de vis'
+    case 'fillet':
+      return args.aretes
+        ? `Congé ${args.expression} ${args.aretes}`
+        : `Congé ${args.expression}`
+    case 'chanfrein':
+      return args.aretes
+        ? `Chanfrein ${args.expression} ${args.aretes}`
+        : `Chanfrein ${args.expression}`
     default:
       return operation.type
   }
 }
 
-const PLANS_ORIGINE = [
-  { id: 'plan.dessus', libelle: 'Plan dessus' },
-  { id: 'plan.12h', libelle: 'Plan 12h' },
-  { id: 'plan.3h', libelle: 'Plan 3h' },
-]
+function marquerApres(noeud: NoeudArbre) {
+  noeud.apresPointe = true
+  for (const enfant of noeud.enfants ?? []) marquerApres(enfant)
+}
 
 function noeud(index: number, operation: Operation, enfants?: NoeudArbre[], interrupteur = false): NoeudArbre {
   return {
@@ -69,12 +97,12 @@ function noeud(index: number, operation: Operation, enfants?: NoeudArbre[], inte
 }
 
 /** Origine, puis une fonction par extrusion ou enlèvement. L'esquisse est l'enfant de la fonction. */
-export function fonctions(historique: Operation[]): NoeudArbre[] {
+export function fonctions(historique: Operation[], pointe: number | null = null): NoeudArbre[] {
   const liste: NoeudArbre[] = [
     {
       id: 'origine',
       libelle: 'Origine',
-      enfants: PLANS_ORIGINE.map((plan) => ({ id: plan.id, libelle: plan.libelle })),
+      enfants: datumsOrigine().map((plan) => ({ id: plan.id, libelle: plan.libelle })),
     },
   ]
   let esquisse: { index: number; operation: Operation }[] = []
@@ -99,23 +127,41 @@ export function fonctions(historique: Operation[]): NoeudArbre[] {
       esquisse.push({ index, operation })
       return
     }
-    if (operation.type === 'pas') {
-      liste.push(noeud(index, operation, undefined, true))
+    if (operation.type === 'pas' || operation.type === 'fillet' || operation.type === 'chanfrein') {
+      const n = noeud(index, operation, undefined, true)
+      if (pointe !== null && index === pointe) n.estPointe = true
+      if (pointe !== null && index > pointe) marquerApres(n)
+      liste.push(n)
       return
     }
     if (operation.type !== 'extrude' && operation.type !== 'enlever' && operation.type !== 'revolution') return
     const enfant = esquisseNoeud()
-    liste.push(noeud(index, operation, enfant ? [enfant] : undefined, true))
+    const n = noeud(index, operation, enfant ? [enfant] : undefined, true)
+    if (pointe !== null && index === pointe) n.estPointe = true
+    if (pointe !== null && index > pointe) marquerApres(n)
+    liste.push(n)
     esquisse = []
   })
 
   const ouverte = esquisseNoeud()
-  if (ouverte) liste.push(ouverte)
+  if (ouverte) {
+    if (pointe !== null) {
+      const dernierFonction = [...liste].reverse().find((n) => n.interrupteur)
+      if (dernierFonction && dernierFonction.index !== undefined && dernierFonction.index >= pointe) {
+        marquerApres(ouverte)
+      }
+    }
+    liste.push(ouverte)
+  }
   return liste
 }
 
 /** Arbre de construction : pièce, origine, fonctions. Les paramètres restent hors de l'arbre. */
-export function arbreConstruction(piece: string | null, historique: Operation[]): NoeudArbre[] {
+export function arbreConstruction(
+  piece: string | null,
+  historique: Operation[],
+  pointe: number | null = null,
+): NoeudArbre[] {
   if (!piece) return []
-  return [{ id: `piece-${piece}`, libelle: piece, enfants: fonctions(historique) }]
+  return [{ id: `piece-${piece}`, libelle: piece, enfants: fonctions(historique, pointe) }]
 }

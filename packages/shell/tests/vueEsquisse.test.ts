@@ -28,9 +28,9 @@ revolution
     expect(posee?.support).toBe('plan.12h')
     expect(posee?.traits).toEqual([0, 0, 2, 5, 2, 5, 0, 5])
     expect(posee?.cotesLineaires?.map((cote) => cote.texte).sort()).toEqual(['2', '5'])
-    const document = documentCad({ faces: [] }, posee, session.maillage())
-    expect(document.maillage.indices).toEqual([])
-    expect(document.brepWireframe.segmentCount).toBe(0)
+    const solide = session.maillage()
+    const document = documentCad({ faces: [] }, posee, solide)
+    expect(document.maillage.indices).toEqual(solide.indices)
     expect(document.cotes.segmentCount).toBeGreaterThan(0)
     const trait = document.esquisse.position.array
     expect(trait[0]).toBeCloseTo(0)
@@ -41,6 +41,18 @@ revolution
     const maille = session.maillage()
     for (let i = 1; i < maille.positions.length; i += 3) yMax = Math.max(yMax, maille.positions[i])
     expect(yMax).toBeCloseTo(5, 1)
+  })
+
+  it('expose le statut GCS sous-contraint puis contraint', () => {
+    storeShell.executer(`
+piece p
+esquisse plan.dessus
+rectangle
+cote longueur 20
+`)
+    expect(storeShell.hote().session.etatEsquisse()?.statut).toBe('sous-contraint')
+    storeShell.ligne('cote largeur 10')
+    expect(storeShell.hote().session.etatEsquisse()?.statut).toBe('contraint')
   })
 
   it('ouvre la vue au clic et la referme au second clic', () => {
@@ -55,6 +67,9 @@ cote diametre 10
     expect(esquisse?.index).toBeTypeOf('number')
     storeShell.voirEsquisse(esquisse!.index!)
     expect(storeShell.esquisseVue()).toBe(esquisse!.index)
+    expect(storeShell.hote().session.etatEsquisse()?.statut ?? storeShell.hote().session.etatEsquisseDepuis(esquisse!.index!)?.statut).toBe(
+      'contraint',
+    )
     storeShell.voirEsquisse(esquisse!.index!)
     expect(storeShell.esquisseVue()).toBeNull()
     storeShell.voirEsquisse(esquisse!.index!)

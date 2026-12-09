@@ -1,4 +1,5 @@
 import { couperRectangles } from '../revolution.ts'
+import { solveurGcs } from '../solveurGcs.ts'
 import { ErreurApi, type Ajout, type Contexte, type Domaine, type Operation } from '../types.ts'
 
 function profil(contexte: Contexte, operation: Operation): Ajout | undefined {
@@ -79,9 +80,39 @@ function profil(contexte: Contexte, operation: Operation): Ajout | undefined {
 
 function exigerEsquisse(contexte: Contexte) {
   if (!contexte.esquisse) throw new ErreurApi('aucune esquisse')
-  const etat = contexte.solveur.etat(contexte.esquisse)
-  if (!etat.ferme || etat.degres > 0) {
+  const etat = contexte.solveur.etat(contexte.esquisse, contexte.parametres)
+  if (!etat.ferme || etat.degres > 0 || etat.statut === 'surcontraint') {
     throw new ErreurApi('esquisse non contrainte')
+  }
+  const resolue = solveurGcs.resoudre(contexte.esquisse, contexte.parametres)
+  if (resolue.polylines.length === 0) {
+    throw new ErreurApi('esquisse non contrainte')
+  }
+}
+
+function lireFillet(reste: string): Operation {
+  const parts = reste.trim().split(/\s+/).filter(Boolean)
+  if (parts.length < 1) throw new ErreurApi('fillet sans rayon')
+  const [expression, ...aretes] = parts
+  for (const a of aretes) {
+    if (
+      a !== 'arete.haut' &&
+      a !== 'arete.bas' &&
+      a !== 'arete.vertical' &&
+      a !== 'arete.poche' &&
+      a !== 'arete.tranche' &&
+      a !== 'arete.fond'
+    ) {
+      throw new ErreurApi(`sélecteur d'arête inconnu: ${a}`)
+    }
+  }
+  return {
+    type: 'fillet',
+    arguments: {
+      expression: expression!,
+      ...(aretes.length > 0 ? { aretes: aretes.join(' ') } : {}),
+    },
+    noms: [],
   }
 }
 
@@ -89,6 +120,8 @@ export const domaineSolide: Domaine = {
   id: 'solide',
   verbes: {
     extrude: (reste) => ({ type: 'extrude', arguments: { expression: reste }, noms: [] }),
+    fillet: (reste) => lireFillet(reste),
+    chanfrein: (reste) => ({ ...lireFillet(reste), type: 'chanfrein' }),
     'enleve travers': (reste) => ({
       type: 'enlever',
       arguments: { expression: reste, traverse: 'oui' },
@@ -106,7 +139,9 @@ export const domaineSolide: Domaine = {
       faire(contexte, operation) {
         exigerEsquisse(contexte)
         const support = contexte.esquisse?.support
-        contexte.solide = contexte.noyau.extruder(contexte.solide, profil(contexte, operation))
+        const hauteur = contexte.evaluateur.evaluer(operation.arguments.expression, contexte.parametres)
+        // Pass height separately when profil is absent (GCS rectangle) — do not fake a corne ajout.
+        contexte.solide = contexte.noyau.extruder(contexte.solide, profil(contexte, operation), hauteur)
         contexte.piece.solide = contexte.solide
         contexte.esquisse = null
         contexte.piece.esquisse = null
@@ -115,11 +150,30 @@ export const domaineSolide: Domaine = {
       },
       defaire() {},
     },
+    fillet: {
+      dansHistorique: true,
+      faire(contexte) {
+        if (!contexte.solide && !contexte.piece.volume) throw new ErreurApi('aucun solide')
+        // Géométrie portée par le pipeline OCCT (noyau provisoire : no-op).
+      },
+      defaire() {},
+    },
+    chanfrein: {
+      dansHistorique: true,
+      faire(contexte) {
+        if (!contexte.solide && !contexte.piece.volume) throw new ErreurApi('aucun solide')
+      },
+      defaire() {},
+    },
     enlever: {
       dansHistorique: true,
       faire(contexte, operation) {
-        const rectangles = contexte.esquisse?.entites.some((entite) => entite.sorte === 'rectangle' && entite.longueur)
-        if (!contexte.piece.volume && rectangles) {
+        const entites = contexte.esquisse?.entites ?? []
+        const rectangles = entites.some((entite) => entite.sorte === 'rectangle' && entite.longueur)
+        // Profil de segments et d’arcs (lamage, perçage hors axe) : seul OCCT le coupe.
+        const profilLibre =
+          entites.some((entite) => entite.sorte === 'segment') && !entites.some((entite) => entite.sorte === 'cercle')
+        if (!contexte.piece.volume && (rectangles || profilLibre)) {
           contexte.esquisse = null
           contexte.piece.esquisse = null
           return

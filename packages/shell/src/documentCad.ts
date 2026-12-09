@@ -1,4 +1,5 @@
 import type { EsquissePosee, Frontiere, MaillageOmbre } from '@opencad/api-parametrique'
+import type { MaillageTeinte } from './assemblageMaillage.ts'
 import { aretesBrep, cercleFerme, coteDiametre, coteSegment, filDeFer, grille, pasGrille, repere } from './dessin.ts'
 
 /** Le lecteur CAD et les overlays vector-lines sont en mètres. */
@@ -23,7 +24,7 @@ export function documentCad(
   const grilleMm: number[] = []
   const cotesMm: number[] = []
   if (esquisse) {
-    const altitude = esquisse.cercles[0]?.y ?? 0
+    const altitude = esquisse.cercles[0]?.y ?? esquisse.yPlan ?? 0
     const etendue = 30
     grilleMm.push(...grille(esquisse.support, pasGrille(etendue * 2), etendue, altitude - RECUL_GRILLE))
     esquisse.cercles.forEach((cercle, index) => {
@@ -31,7 +32,7 @@ export function documentCad(
       cotesMm.push(...coteDiametre(esquisse.support, cercle.rayon, cercle.y, index).trait)
     })
     const { normale, axeU, axeV } = repere(esquisse.support)
-    const yPlan = esquisse.cercles[0]?.y ?? 0
+    const yPlan = altitude
     const poser = (u: number, v: number) => [
       normale[0] * yPlan + axeU[0] * u + axeV[0] * v,
       normale[1] * yPlan + axeU[1] * u + axeV[1] * v,
@@ -45,16 +46,41 @@ export function documentCad(
       cotesMm.push(...coteSegment(esquisse.support, cote.a, cote.b, cote.decalage, yPlan).trait)
     }
   }
-  const solide = !esquisse && volume && volume.indices.length > 0 ? volume : null
+  // Keep the solid visible under an open sketch (grid / profile overlay on top).
+  const volumeActif = volume && volume.indices.length > 0 ? volume : null
+  const duVolume = volumeActif ? volumeEnMetres(volumeActif) : null
+  const filFrontiere = duVolume
+    ? null
+    : enMetres(!esquisse && frontiere.faces.length > 0 ? filDeFer(frontiere).position.array : [])
   return {
-    brepWireframe: enMetres(
-      esquisse ? [] : frontiere.faces.length > 0 ? filDeFer(frontiere).position.array : solide ? aretesBrep(solide) : [],
-    ),
+    /** Lu seulement quand le viewport n’a pas la topologie du volume. */
+    get brepWireframe() {
+      return duVolume ? duVolume.fil() : filFrontiere!
+    },
     grille: enMetres(grilleMm),
     esquisse: enMetres(esquisseMm),
     cotes: enMetres(cotesMm),
-    maillage: esquisse ? { positions: [], normales: [], indices: [] } : solide ? enMetresOmbre(solide) : maillage(frontiere),
+    maillage: duVolume
+      ? duVolume.maillage
+      : esquisse
+        ? { positions: [], normales: [], indices: [] }
+        : maillage(frontiere),
   }
+}
+
+const volumesConvertis = new WeakMap<
+  MaillageOmbre,
+  { fil: () => ReturnType<typeof enMetres>; maillage: ReturnType<typeof enMetresOmbre> }
+>()
+
+/** Chaque réaffichage (survol compris) repasse par ici : un volume n'est converti qu'une fois. */
+function volumeEnMetres(volume: MaillageOmbre) {
+  const connu = volumesConvertis.get(volume)
+  if (connu) return connu
+  let fil: ReturnType<typeof enMetres> | null = null
+  const converti = { fil: () => (fil ??= enMetres(aretesBrep(volume))), maillage: enMetresOmbre(volume) }
+  volumesConvertis.set(volume, converti)
+  return converti
 }
 
 /** Le noyau donne déjà la normale de chaque surface. Seules les longueurs changent d'unité. */
@@ -63,6 +89,8 @@ function enMetresOmbre(volume: MaillageOmbre) {
     positions: volume.positions.map((valeur) => valeur * METRE),
     normales: volume.normales,
     indices: volume.indices,
+    faces: volume.faces,
+    teintes: (volume as MaillageTeinte).teintes,
   }
 }
 

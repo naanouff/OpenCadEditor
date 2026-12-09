@@ -1,6 +1,5 @@
+import { estDatumOrigine } from '../datums.ts'
 import { ErreurApi, type Domaine, type EntiteEsquisse } from '../types.ts'
-
-const PLANS = new Set(['plan.dessus', 'plan.12h', 'plan.3h'])
 
 function rouvrirSiBesoin(contexte: {
   esquisse: { support: string; entites: EntiteEsquisse[] } | null
@@ -27,6 +26,15 @@ export const domaineEsquisse: Domaine = {
     rectangle: () => ({ type: 'rectangle', arguments: {}, noms: [] }),
     segment: () => ({ type: 'segment', arguments: {}, noms: [] }),
     arc: () => ({ type: 'arc', arguments: {}, noms: [] }),
+    octogone: () => ({ type: 'octogone', arguments: {}, noms: [] }),
+    hexagone: () => ({ type: 'hexagone', arguments: {}, noms: [] }),
+    polygone: (reste) => {
+      const pans = Number(reste.trim())
+      if (!Number.isInteger(pans) || pans < 3) {
+        throw new ErreurApi('polygone: pans entier ≥ 3 requis')
+      }
+      return { type: 'polygone', arguments: { pans: String(pans) }, noms: [] }
+    },
     concentrique: (reste) => ({ type: 'concentrique', arguments: { cible: reste }, noms: [] }),
     cote: (reste) => {
       const espace = reste.indexOf(' ')
@@ -41,7 +49,7 @@ export const domaineEsquisse: Domaine = {
       dansHistorique: true,
       faire(contexte, operation) {
         const support = operation.arguments.support
-        if (!PLANS.has(support) && !contexte.noyau.aFace(contexte.solide, support)) {
+        if (!estDatumOrigine(support) && !contexte.noyau.aFace(contexte.solide, support)) {
           throw new ErreurApi(`${support} absente`)
         }
         contexte.esquisse = { support, entites: [] }
@@ -99,6 +107,47 @@ export const domaineEsquisse: Domaine = {
       },
       defaire() {},
     },
+    octogone: {
+      dansHistorique: true,
+      faire(contexte) {
+        rouvrirSiBesoin(contexte)
+        contexte.esquisse!.entites.push({
+          id: `octogone.${contexte.piece.compteur++}`,
+          sorte: 'octogone',
+          degres: 1,
+          pans: 8,
+        })
+      },
+      defaire() {},
+    },
+    hexagone: {
+      dansHistorique: true,
+      faire(contexte) {
+        rouvrirSiBesoin(contexte)
+        contexte.esquisse!.entites.push({
+          id: `hexagone.${contexte.piece.compteur++}`,
+          sorte: 'hexagone',
+          degres: 1,
+          pans: 6,
+        })
+      },
+      defaire() {},
+    },
+    polygone: {
+      dansHistorique: true,
+      faire(contexte, operation) {
+        rouvrirSiBesoin(contexte)
+        const pans = Number(operation.arguments.pans)
+        if (!Number.isInteger(pans) || pans < 3) throw new ErreurApi('polygone: pans entier ≥ 3 requis')
+        contexte.esquisse!.entites.push({
+          id: `polygone.${contexte.piece.compteur++}`,
+          sorte: 'polygone',
+          degres: 1,
+          pans,
+        })
+      },
+      defaire() {},
+    },
     concentrique: {
       dansHistorique: true,
       faire(contexte, operation) {
@@ -106,6 +155,7 @@ export const domaineEsquisse: Domaine = {
           throw new ErreurApi(`cible inconnue: ${operation.arguments.cible}`)
         }
         const entite = derniere(contexte)
+        entite.concentrique = operation.arguments.cible
         entite.degres = Math.max(0, entite.degres - 1)
       },
       defaire() {},
@@ -124,6 +174,7 @@ export const domaineEsquisse: Domaine = {
         if (cible === 'rayon') entite.rayon = operation.arguments.expression
         if (cible === 'hauteur') entite.hauteur = operation.arguments.expression
         if (cible === 'longueur') entite.longueur = operation.arguments.expression
+        if (cible === 'entreplat') entite.entreplat = operation.arguments.expression
       },
       defaire() {},
     },
@@ -131,9 +182,13 @@ export const domaineEsquisse: Domaine = {
       dansHistorique: true,
       faire(contexte, operation) {
         if (!contexte.esquisse) return
-        if (operation.arguments.axe !== 'vertical' && operation.arguments.axe !== 'horizontal') {
-          throw new ErreurApi(`axe inconnu: ${operation.arguments.axe}`)
+        const axe = operation.arguments.axe
+        if (axe !== 'vertical' && axe !== 'horizontal') {
+          throw new ErreurApi(`axe inconnu: ${axe}`)
         }
+        const liste = contexte.esquisse.symetries ?? []
+        liste.push(axe)
+        contexte.esquisse.symetries = liste
       },
       defaire() {},
     },
