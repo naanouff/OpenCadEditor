@@ -82,6 +82,14 @@ Elle ne tranche pas le MVP. Plusieurs fonctions s’excluent si on les promet to
 - Un solveur de contraintes rapide sur un modèle petit, sans usine à gaz.
 - Le fichier s’ouvre tout de suite.
 
+### Plasticity
+
+Détail : [plasticity.md](plasticity.md).
+
+- Poser une cote absolue sur le solide affiché et voir la géométrie bouger tout de suite, sans rouvrir un arbre.
+- Modéliser en flow type Blender (sélection V/E/F, booleans, fillets) tout en gardant un B-Rep Parasolid exact.
+- Surfaces Class-A (xNURBS) et contrôle de continuité sans la lourdeur d’un CAD engineering complet.
+
 ### OpenSCAD
 
 - Le modèle est du texte : on le diff, on le versionne, on le régénère.
@@ -126,8 +134,10 @@ Chaque ligne est une fonction du modeleur idéal. La colonne « vient de » cite
 | Contraintes d’assemblage visuelles (coaxial, appui, distance) | SOLIDWORKS, Onshape | Solveur d’assemblage |
 | Mécanismes qui bougent selon ces contraintes | Creo | Solveur d’assemblage |
 | Liens vivants entre pièces (une face source, des copies) | NX | Historique paramétrique |
-| Édition directe d’un solide importé sans arbre | NX, Solid Edge | Noyau, mode synchrone |
-| Surfaces complexes, pas seulement des extrusions | CATIA, NX | Noyau de surfaces |
+| Édition directe d’un solide importé sans arbre | NX, Solid Edge, Plasticity | Noyau, mode synchrone / direct |
+| Cote absolue sur le solide affiché, sans rebuild d’arbre | Plasticity | Noyau (édition directe cotée) |
+| Booleans et fillets robustes sur formes denses | Plasticity (Parasolid) | Noyau B-Rep |
+| Surfaces complexes, pas seulement des extrusions | CATIA, NX, Plasticity (xNURBS Studio) | Noyau de surfaces |
 | Formes lisses à côté du solide coté | Fusion | Noyau ou représentation dédiée |
 | PMI dans le 3D, pas seulement sur le plan | NX, viewer STEP w3dts | Lecture dès maintenant ; écriture avec un noyau |
 | Mise en plan liée au 3D | SOLIDWORKS, Inventor, Fusion | Historique + habillage |
@@ -153,7 +163,7 @@ Chaque ligne est une fonction du modeleur idéal. La colonne « vient de » cite
 Trois familles se contredisent si on les met dans le même premier produit :
 
 - **Reconstruire une cote** (Creo, SOLIDWORKS, Onshape, Fusion) demande un arbre et un noyau. OpenCAD le prévoit dans `.cadompart` et le noyau, pas dans `.cadom`.
-- **Pousser une face sur un solide importé sans arbre** (NX, Solid Edge) demande un noyau synchrone. Ce n’est pas le Required actuel (esquisse, extrusion, révolution, trou, booléen).
+- **Pousser une face sur un solide importé sans arbre** (NX, Solid Edge, Plasticity) demande un noyau synchrone / direct. Ce n’est pas le Required actuel (esquisse, extrusion, révolution, trou, booléen).
 - **Placer des occurrences et les afficher sans recalcul** tient dans `.cadom` et `.cadomesh`. C’est une exploitation du format, pas un éditeur nommé CADOM.
 
 L’éditeur idéal, pour le premier incrément, exploite le graphe et le maillage, puis l’intention quand le noyau est là. Cet ordre n’est pas décidé ici.

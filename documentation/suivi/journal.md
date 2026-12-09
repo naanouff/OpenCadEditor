@@ -316,3 +316,11 @@ Le fil de fer d’un solide maillé trace les frontières de faces : un cylindre
 
 `Contexte.geometrie` à faux saute le maillage de `revolution`, `pas` et `enleve`. `esquisseDepuis` rejoue ainsi : ouvrir une esquisse déjà consommée ne refait pas le booléen. Le fil d’interface tient une session dans ce mode. `moteurSynchrone` garde la session complète pour les tests Node. `moteurWorker` calcule dans un worker, transfère les tableaux et ignore une réponse dont le numéro est dépassé. Le viewport montre le maillage reçu et « Construction… » tant que le calcul n’est pas revenu. Tests : `packages/api-parametrique/tests/csg.test.ts`, `packages/api-parametrique/tests/revolution.test.ts`, `packages/shell/tests/filBrep.test.ts`, `packages/shell/tests/scriptVis.test.ts`, `packages/shell/tests/vueEsquisse.test.ts`, `packages/shell/tests/protocole.test.ts`.
 
+## 2026-12-09 — Plan de standardisation sur les packages w3dts
+
+OpenCadEditor doit rester un hôte métier CAO. Le moteur 3D, le chrome UI et les modules génériques viennent des packages `@naanouff/w3dts-*`, sur le modèle d’un hôte dédié comme le step-viewer, sans embarquer le store de `@naanouff/w3dts-viewer-editor`.
+
+Choix retenus : workspace pnpm racine (`packages/*`) avec `vendor/w3dts` isolé ; upstream dans w3dts (caméra `orthoZO` / `setViewUp`, console Monaco, présentation CAD) puis purge des surcharges locales du shell.
+
+Le plan est dans [shell/standardisation-w3dts.md](../shell/standardisation-w3dts.md). Il enchaîne workspace et dépendances déclarées, upstream `develop`, recentrage de `packages/shell`, puis garde-fous d’imports et alignement de la doc.
+

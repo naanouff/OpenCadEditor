@@ -51,4 +51,6 @@ Ils vivent dans `packages/shell/src/surcharges/`. Un plugin Vite redirige les mo
 
 ## Hors de ce plan
 
-Ruban, historique Dockview, Electron, upstream des surcharges caméra dans w3dts, consommation de `@naanouff/w3dts-viewer-editor`.
+Ruban, historique Dockview, Electron, consommation de `@naanouff/w3dts-viewer-editor`.
+
+L’upstream des surcharges caméra, de la console Monaco et du plombage viewport, ainsi que le recentrage métier du shell, sont consignés dans [standardisation-w3dts.md](standardisation-w3dts.md).
